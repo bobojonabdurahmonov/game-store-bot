@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Game Store</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="app-header">
+  <div class="d-flex align-items-center justify-content-between px-3 pt-3 pb-2">
+    <div class="brand">
+      <span class="brand-mark">MB</span>
+      <span class="brand-name">Mega<b>Store</b></span>
+    </div>
+    <div class="balance-pill" id="balancePill">
+      <span class="coin-dot"></span>
+      <span id="balanceValue">0</span>
+      <span class="som">so'm</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="app-main">
+
+  <!-- ---------- MENU (o'yinlar / valyuta do'koni) ---------- -->
+  <section id="view-menu" class="app-view active">
+    <div class="px-3 pt-2">
+      <h1 class="section-title">Valyuta do'koni</h1>
+      <p class="section-sub">O'yiningizni tanlang, valyutani tanlang, soniyalarda hisobingizga tushadi.</p>
+    </div>
+
+    <div class="game-shelf px-3" id="gameShelf">
+      <!-- JS to'ldiradi: game-chip elementlari -->
+    </div>
+
+    <div class="px-3 mt-3">
+      <div id="gameHeader" class="game-hero d-none">
+        <div class="d-flex align-items-center gap-2">
+          <div class="game-hero-icon" id="gameHeroIcon"></div>
+          <div>
+            <div class="game-hero-name" id="gameHeroName"></div>
+            <div class="game-hero-currency" id="gameHeroCurrency"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-2 mt-1" id="productGrid">
+        <!-- JS to'ldiradi: mahsulot kartalari -->
+      </div>
+
+      <div id="menuEmpty" class="empty-state">
+        <div class="empty-icon">🎮</div>
+        <p>Boshlash uchun yuqoridan o'yin tanlang</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- CASES ---------- -->
+  <section id="view-cases" class="app-view">
+    <div class="px-3 pt-2">
+      <h1 class="section-title">Case'lar</h1>
+      <p class="section-sub">Baxtingizni sinab ko'ring — noyob skin va itemlar yutib oling.</p>
+    </div>
+
+    <div class="case-filter px-3" id="caseFilter">
+      <!-- JS to'ldiradi: o'yin bo'yicha filter chip -->
+    </div>
+
+    <div class="px-3">
+      <div class="row g-2 mt-1" id="caseGrid">
+        <!-- JS to'ldiradi: case kartalari -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- PROFILE ---------- -->
+  <section id="view-profile" class="app-view">
+    <div class="px-3 pt-2">
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileAvatar">U</div>
+        <div>
+          <div class="profile-name" id="profileName">Foydalanuvchi</div>
+          <div class="profile-username" id="profileUsername">@username</div>
+        </div>
+      </div>
+
+      <div class="balance-card mt-3">
+        <div class="balance-card-label">Balans</div>
+        <div class="balance-card-value"><span id="profileBalance">0</span> <span class="som">so'm</span></div>
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn-topup btn-payme" data-method="payme">
+            <span>Payme orqali</span>
+          </button>
+          <button class="btn-topup btn-uzum" data-method="uzum">
+            <span>Uzum Bank orqali</span>
+          </button>
+        </div>
+      </div>
+
+      <h2 class="section-title mt-4">Inventar</h2>
+      <p class="section-sub">Case'lardan yutib olingan itemlar</p>
+      <div id="inventoryList" class="inventory-list"></div>
+      <div id="inventoryEmpty" class="empty-state d-none">
+        <div class="empty-icon">🎁</div>
+        <p>Hozircha yutuqlar yo'q. Case'lar bo'limiga o'ting!</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== BOTTOM NAVBAR ===== -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="menu">
+    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+    <span>Menyu</span>
+  </button>
+  <button class="nav-btn" data-view="cases">
+    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.5 8 12 11.7 5.5 8 12 4.3zM5 9.7l6 3.4v7.2l-6-3.4V9.7zm8 10.6v-7.2l6-3.4v7.2l-6 3.4z"/></svg>
+    <span>Case'lar</span>
+  </button>
+  <button class="nav-btn" data-view="profile">
+    <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+    <span>Profilim</span>
+  </button>
+</nav>
+
+<!-- ===== TOP-UP MODAL ===== -->
+<div class="modal-overlay" id="topupModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title" id="topupTitle">Balansni to'ldirish</h3>
+    <p class="modal-sub">Summani kiriting (so'm)</p>
+    <input type="number" id="topupAmount" class="topup-input" placeholder="50 000" min="1000" step="1000">
+    <div class="quick-amounts">
+      <button data-amt="20000">20 000</button>
+      <button data-amt="50000">50 000</button>
+      <button data-amt="100000">100 000</button>
+      <button data-amt="200000">200 000</button>
+    </div>
+    <button class="btn-confirm" id="topupConfirm">To'lovga o'tish</button>
+    <button class="btn-cancel" id="topupCancel">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- ===== BUY PRODUCT MODAL (o'yin ID so'raladi) ===== -->
+<div class="modal-overlay" id="buyModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Xaridni tasdiqlash</h3>
+    <div class="buy-summary" id="buySummary"></div>
+    <p class="modal-sub">O'yindagi ID raqamingiz (Player ID)</p>
+    <input type="text" id="playerIdInput" class="topup-input" placeholder="Masalan: 5123456789">
+    <button class="btn-confirm" id="buyConfirm">Xaridni tasdiqlash</button>
+    <button class="btn-cancel" id="buyCancel">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- ===== CASE OPEN MODAL ===== -->
+<!-- ===== CASE OPEN MODAL ===== -->
+<div class="modal-overlay" id="caseModal">
+  <div class="modal-sheet case-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title" id="caseModalTitle">Case</h3>
+    <div class="case-reel-viewport">
+      <div class="case-reel" id="caseReel"></div>
+      <div class="reel-pointer"></div>
+    </div>
+    <div class="case-result d-none" id="caseResult">
+      <div class="result-glow" id="resultGlow"></div>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-rarity" id="resultRarity"></div>
+      <div class="result-value"><span id="resultValue"></span> so'm qiymatida</div>
+    </div>
+    
+    <!-- Real va Demo tugmalar -->
+    <button class="btn-confirm" id="caseOpenBtn">Ochish — <span id="casePriceLabel"></span> so'm</button>
+    <button class="btn-demo" id="caseDemoBtn">🎮 Demo ochish (Bepul)</button>
+    <button class="btn-cancel" id="caseCloseBtn">Yopish</button>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
